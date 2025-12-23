@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Эпический Кликер</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+        
+        /* Экран инструкции */
+        .instruction-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+        
+        .instruction-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 800px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .instruction-title {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .instruction-content {
+            text-align: left;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+        
+        .instruction-section {
+            margin-bottom: 25px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 4px solid #4dccbd;
+        }
+        
+        .instruction-section h3 {
+            color: #4dccbd;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .instruction-section ul {
+            padding-left: 20px;
+            margin-top: 10px;
+        }
+        
+        .instruction-section li {
+            margin-bottom: 8px;
+        }
+        
+        .instruction-btn {
+            background: linear-gradient(to right, #4dccbd, #2a9d8f);
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .instruction-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(42, 157, 143, 0.4);
+        }
+        
+        .skip-instruction {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        
+        /* Основной контейнер игры */
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s, transform 0.8s;
+        }
+        
+        .container.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px 0;
+            width: 100%;
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a0a0c0;
+            margin-bottom: 20px;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            width: 100%;
+        }
+        
+        .main-game {
+            flex: 2;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .clicker-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .clicker-header {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .score-container, .click-power-container, .level-container {
+            text-align: center;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .score-label, .level-label {
+            font-size: 1.2rem;
+            color: #a0a0c0;
+        }
+        
+        .score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #4dccbd;
+            text-shadow: 0 0 10px rgba(77, 204, 189, 0.5);
+        }
+        
+        .click-power {
+            font-size: 1.8rem;
+            color: #ff7e5f;
+            font-weight: bold;
+        }
+        
+        .level {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #feb47b;
+        }
+        
+        .click-button {
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #ff7e5f, #feb47b);
+            border: none;
+            cursor: pointer;
+            font-size: 2.2rem;
+            color: white;
+            font-weight: bold;
+            margin: 30px 0;
+            box-shadow: 0 15px 35px rgba(255, 126, 95, 0.4);
+            transition: all 0.1s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+        }
+        
+        .click-button:active, .click-button.active {
+            transform: scale(0.95);
+            box-shadow: 0 5px 20px rgba(255, 126, 95, 0.6);
+        }
+        
+        .click-button::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 1%, transparent 1%);
+            background-size: 15px 15px;
+            border-radius: 50%;
+            opacity: 0.3;
+        }
+        
+        .combo-display {
+            position: absolute;
+            bottom: -40px;
+            font-size: 1.5rem;
+            color: #ffd700;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .boss-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: none;
+        }
+        
+        .boss-section.active {
+            display: block;
+            animation: bossAppear 0.5s;
+        }
+        
+        @keyframes bossAppear {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .boss-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .boss-name {
+            font-size: 1.8rem;
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+        
+        .boss-timer {
+            font-size: 1.2rem;
+            color: #a0a0c0;
+        }
+        
+        .boss-health-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .boss-health-text {
+            font-size: 1.1rem;
+            color: #ff7e5f;
+            min-width: 120px;
+        }
+        
+        .boss-health {
+            flex-grow: 1;
+            height: 25px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .boss-health-bar {
+            height: 100%;
+            background: linear-gradient(to right, #ff7e5f, #ff2e2e);
+            border-radius: 13px;
+            width: 100%;
+            transition: width 0.3s;
+        }
+        
+        .boss-reward {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #ffd700;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        
+        .sidebar {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .upgrades-section, .achievements-section, .weapons-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            height: fit-content;
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: #feb47b;
+            text-align: center;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(254, 180, 123, 0.3);
+        }
+        
+        .upgrades-container, .achievements-container, .weapons-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .upgrades-container::-webkit-scrollbar, 
+        .achievements-container::-webkit-scrollbar,
+        .weapons-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .upgrades-container::-webkit-scrollbar-track, 
+        .achievements-container::-webkit-scrollbar-track,
+        .weapons-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        .upgrades-container::-webkit-scrollbar-thumb, 
+        .achievements-container::-webkit-scrollbar-thumb,
+        .weapons-container::-webkit-scrollbar-thumb {
+            background: rgba(254, 180, 123, 0.5);
+            border-radius: 10px;
+        }
+        
+        .upgrade, .achievement, .weapon {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+        
+        .upgrade:hover, .weapon:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(254, 180, 123, 0.3);
+            transform: translateY(-5px);
+        }
+        
+        .upgrade.unlocked, .weapon.unlocked {
+            border-color: rgba(77, 204, 189, 0.5);
+        }
+        
+        .upgrade.locked, .weapon.locked {
+            opacity: 0.6;
+            filter: grayscale(0.5);
+        }
+        
+        .achievement.unlocked {
+            border-color: rgba(255, 215, 0, 0.5);
+            background: rgba(255, 215, 0, 0.05);
+        }
+        
+        .achievement.locked {
+            opacity: 0.5;
+        }
+        
+        .upgrade-title, .achievement-title, .weapon-title {
+            font-size: 1.3rem;
+            color: #4dccbd;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .weapon-title {
+            color: #9d4edd;
+        }
+        
+        .achievement-title {
+            color: #ffd700;
+        }
+        
+        .achievement.locked .achievement-title {
+            color: #a0a0c0;
+        }
+        
+        .achievement-icon {
+            font-size: 1.5rem;
+        }
+        
+        .upgrade-description, .achievement-description, .weapon-description {
+            color: #a0a0c0;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+        
+        .upgrade-cost, .weapon-cost {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+        
+        .cost {
+            font-size: 1.2rem;
+            color: #ff7e5f;
+            font-weight: bold;
+        }
+        
+        .buy-btn {
+            background: linear-gradient(to right, #4dccbd, #2a9d8f);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+        
+        .buy-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(42, 157, 143, 0.4);
+        }
+        
+        .buy-btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            opacity: 0.6;
+        }
+        
+        .stats-section {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 20px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .stat-item {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #feb47b;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #a0a0c0;
+            font-size: 1rem;
+        }
+        
+        .click-animation {
+            position: absolute;
+            pointer-events: none;
+            color: #ff7e5f;
+            font-size: 1.5rem;
+            font-weight: bold;
+            animation: floatUp 1s forwards;
+            z-index: 100;
+        }
+        
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px) scale(1.5);
+            }
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(42, 157, 143, 0.9);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.5s ease;
+            z-index: 1000;
+            max-width: 300px;
+        }
+        
+        .notification.achievement {
+            background: rgba(255, 215, 0, 0.9);
+            color: #333;
+        }
+        
+        .notification.boss {
+            background: rgba(255, 107, 107, 0.9);
+        }
+        
+        .notification.weapon {
+            background: rgba(157, 78, 221, 0.9);
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .reset-btn {
+            margin-top: 20px;
+            background: linear-gradient(to right, #e63946, #d00000);
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+        
+        .reset-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(230, 57, 70, 0.4);
+        }
+        
+        .combo-meter {
+            position: absolute;
+            top: -50px;
+            width: 200px;
+            height: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .combo-fill {
+            height: 100%;
+            background: linear-gradient(to right, #4dccbd, #2a9d8f);
+            border-radius: 8px;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        footer {
+            margin-top: 30px;
+            color: #a0a0c0;
+            text-align: center;
+            font-size: 0.9rem;
+            padding: 20px;
+            line-height: 1.5;
+        }
+        
+        @media (max-width: 1024px) {
+            .game-area {
+                flex-direction: column;
+            }
+            
+            .main-game, .sidebar {
+                width: 100%;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .click-button {
+                width: 250px;
+                height: 250px;
+            }
+        }
+        
+        .xp-bar {
+            width: 100%;
+            height: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .xp-fill {
+            height: 100%;
+            background: linear-gradient(to right, #9d4edd, #560bad);
+            border-radius: 8px;
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        .level-up {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            font-size: 5rem;
+            color: #ffd700;
+            font-weight: bold;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .level-up.active {
+            animation: levelUp 1s forwards;
+        }
+        
+        @keyframes levelUp {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.5); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+        }
+        
+        .boss-clickable {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .boss-clickable:active {
+            transform: scale(0.95);
+        }
+        
+        .weapon-owned {
+            color: #4dccbd;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        .open-instruction-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+    <!-- Экран инструкции -->
+    <div class="instruction-screen" id="instruction-screen">
+        <button class="skip-instruction" id="skip-instruction">Пропустить</button>
+        <div class="instruction-container">
+            <h1 class="instruction-title">Эпический Кликер - Инструкция</h1>
+            
+            <div class="instruction-content">
+                <div class="instruction-section">
+                    <h3>🎮 Как играть?</h3>
+                    <p>Цель игры - зарабатывать очки, кликая по центральной кнопке. На очки можно покупать улучшения, оружие и побеждать боссов!</p>
+                    <ul>
+                        <li><strong>Кликайте</strong> по большой оранжевой кнопке для получения очков</li>
+                        <li><strong>Покупайте улучшения</strong> чтобы увеличивать силу клика</li>
+                        <li><strong>Покупайте автокликеры</strong> для автоматического заработка</li>
+                        <li><strong>Повышайте уровень</strong> для получения бонусов</li>
+                    </ul>
+                </div>
+                
+                <div class="instruction-section">
+                    <h3>🐉 Как сражаться с боссами?</h3>
+                    <p>Каждые 60 секунд появляется случайный босс. У каждого босса своё здоровье:</p>
+                    <ul>
+                        <li><strong>Гоблин-разоритель</strong> - 100 здоровья</li>
+                        <li><strong>Огненный элементаль</strong> - 250 здоровья</li>
+                        <li><strong>Ледяной дракон</strong> - 500 здоровья</li>
+                        <li><strong>Король троллей</strong> - 800 здоровья</li>
+                        <li><strong>Древний голем</strong> - 1200 здоровья</li>
+                        <li><strong>Темный маг</strong> - 2000 здоровья</li>
+                        <li><strong>Королева пауков</strong> - 3000 здоровья</li>
+                        <li><strong>Призрачный рыцарь</strong> - 4500 здоровья</li>
+                        <li><strong>Титан</strong> - 7000 здоровья</li>
+                    </ul>
+                    <p><strong>Совет:</strong> Купите оружие в разделе "Оружие" чтобы наносить больше урона боссам!</p>
+                </div>
+                
+                <div class="instruction-section">
+                    <h3>⚔️ Система оружия</h3>
+                    <p>В разделе "Оружие" вы можете купить специальное оружие, которое увеличивает урон по боссам:</p>
+                    <ul>
+                        <li><strong>Деревянный меч</strong> - x1.5 урон по боссам</li>
+                        <li><strong>Стальной меч</strong> - x2 урон по боссам</li>
+                        <li><strong>Огненный меч</strong> - x3 урон по боссам</li>
+                        <li><strong>Ледяной клинок</strong> - x5 урон по боссам</li>
+                        <li><strong>Легендарный клинок</strong> - x10 урон по боссам</li>
+                    </ul>
+                </div>
+                
+                <div class="instruction-section">
+                    <h3>🏆 Достижения</h3>
+                    <p>Выполняйте различные задания чтобы получать достижения. Всего доступно 16 достижений!</p>
+                </div>
+                
+                <div class="instruction-section">
+                    <h3>💎 Полезные советы</h3>
+                    <ul>
+                        <li>Создавайте комбо - кликайте быстро для увеличения множителя</li>
+                        <li>Сначала покупайте улучшения силы клика</li>
+                        <li>Автокликеры помогут зарабатывать, даже когда вы не в игре</li>
+                        <li>Оружие критически важно для победы над сильными боссами</li>
+                        <li>Повышайте уровень для увеличения максимального здоровья боссов и наград</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <button class="instruction-btn" id="start-game-btn">Начать игру!</button>
+        </div>
+    </div>
+    
+    <!-- Основной контейнер игры -->
+    <div class="container" id="game-container">
+        <button class="open-instruction-btn" id="open-instruction-btn">📖 Инструкция</button>
+        
+        <header>
+            <h1>Эпический Кликер</h1>
+            <p class="subtitle">Кликай, улучшайся, покупай оружие и побеждай боссов!</p>
+        </header>
+        
+        <div class="game-area">
+            <div class="main-game">
+                <section class="clicker-section">
+                    <div class="clicker-header">
+                        <div class="score-container">
+                            <div class="score-label">Очки</div>
+                            <div class="score" id="score">0</div>
+                        </div>
+                        <div class="click-power-container">
+                            <div class="score-label">Сила клика</div>
+                            <div class="click-power" id="click-power">1</div>
+                        </div>
+                        <div class="level-container">
+                            <div class="level-label">Уровень</div>
+                            <div class="level" id="level">1</div>
+                            <div class="xp-bar">
+                                <div class="xp-fill" id="xp-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="combo-meter" id="combo-meter">
+                        <div class="combo-fill" id="combo-fill"></div>
+                    </div>
+                    
+                    <button class="click-button" id="click-button">
+                        КЛИКАЙ!
+                        <div class="combo-display" id="combo-display"></div>
+                    </button>
+                    
+                    <button class="reset-btn" id="reset-btn">Сбросить прогресс</button>
+                </section>
+                
+                <section class="boss-section" id="boss-section">
+                    <div class="boss-header">
+                        <div class="boss-name" id="boss-name">Босс</div>
+                        <div class="boss-timer" id="boss-timer">Появится через: 60 сек</div>
+                    </div>
+                    <div class="boss-health-container">
+                        <div class="boss-health-text" id="boss-health-text">Здоровье: 0/0</div>
+                        <div class="boss-health">
+                            <div class="boss-health-bar" id="boss-health-bar"></div>
+                        </div>
+                    </div>
+                    <div class="boss-reward" id="boss-reward">Награда: 0 очков</div>
+                </section>
+            </div>
+            
+            <div class="sidebar">
+                <section class="upgrades-section">
+                    <h2 class="section-title">Улучшения</h2>
+                    <div class="upgrades-container" id="upgrades-container">
+                        <!-- Улучшения будут добавлены через JavaScript -->
+                    </div>
+                </section>
+                
+                <section class="weapons-section">
+                    <h2 class="section-title">⚔️ Оружие</h2>
+                    <div class="weapons-container" id="weapons-container">
+                        <!-- Оружие будет добавлено через JavaScript -->
+                    </div>
+                </section>
+                
+                <section class="achievements-section">
+                    <h2 class="section-title">Достижения</h2>
+                    <div class="achievements-container" id="achievements-container">
+                        <!-- Достижения будут добавлены через JavaScript -->
+                    </div>
+                </section>
+            </div>
+        </div>
+        
+        <section class="stats-section">
+            <h2 class="section-title">Статистика</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value" id="total-clicks">0</div>
+                    <div class="stat-label">Всего кликов</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="auto-clickers">0</div>
+                    <div class="stat-label">Автокликеров</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="total-earned">0</div>
+                    <div class="stat-label">Всего заработано</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="bosses-defeated">0</div>
+                    <div class="stat-label">Побеждено боссов</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="total-upgrades">0</div>
+                    <div class="stat-label">Куплено улучшений</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="play-time">0:00</div>
+                    <div class="stat-label">Время игры</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="total-weapons">0</div>
+                    <div class="stat-label">Куплено оружия</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="boss-damage-multiplier">x1</div>
+                    <div class="stat-label">Множитель урона по боссам</div>
+                </div>
+            </div>
+        </section>
+        
+        <footer>
+            <p>Эпический Кликер © 2025</p>
+            <p>Инструкция всегда доступна по кнопке "Инструкция" в левом верхнем углу</p>
+        </footer>
+    </div>
+    
+    <!-- Анимация уровня -->
+    <div class="level-up" id="level-up">УРОВЕНЬ!</div>
+
+    <script>
+        // === ПЕРЕМЕННЫЕ ИГРЫ ===
+        let score = 0;
+        let clickPower = 1;
+        let totalClicks = 0;
+        let autoClickers = 0;
+        let totalEarned = 0;
+        let level = 1;
+        let xp = 0;
+        let xpToNextLevel = 100;
+        let combo = 0;
+        let comboMultiplier = 1;
+        let comboTimeout = null;
+        let comboMaxTime = 2000;
+        let bossesDefeated = 0;
+        let totalUpgrades = 0;
+        let totalWeapons = 0;
+        let playTime = 0;
+        let playTimeInterval = null;
+        let bossDamageMultiplier = 1;
+        
+        // Система боссов
+        let bossActive = false;
+        let bossHealth = 0;
+        let bossMaxHealth = 0;
+        let bossReward = 0;
+        let bossTimer = 60;
+        let bossTimerInterval = null;
+        let currentBossIndex = -1;
+        
+        // Система боссов с индивидуальным здоровьем
+        const bosses = [
+            { id: 1, name: "Гоблин-разоритель", baseHealth: 100, healthMultiplier: 1.0, rewardMultiplier: 1.0 },
+            { id: 2, name: "Огненный элементаль", baseHealth: 250, healthMultiplier: 1.2, rewardMultiplier: 1.3 },
+            { id: 3, name: "Ледяной дракон", baseHealth: 500, healthMultiplier: 1.5, rewardMultiplier: 1.7 },
+            { id: 4, name: "Король троллей", baseHealth: 800, healthMultiplier: 1.8, rewardMultiplier: 2.0 },
+            { id: 5, name: "Древний голем", baseHealth: 1200, healthMultiplier: 2.0, rewardMultiplier: 2.5 },
+            { id: 6, name: "Темный маг", baseHealth: 2000, healthMultiplier: 2.5, rewardMultiplier: 3.0 },
+            { id: 7, name: "Королева пауков", baseHealth: 3000, healthMultiplier: 3.0, rewardMultiplier: 3.5 },
+            { id: 8, name: "Призрачный рыцарь", baseHealth: 4500, healthMultiplier: 3.5, rewardMultiplier: 4.0 },
+            { id: 9, name: "Титан", baseHealth: 7000, healthMultiplier: 4.0, rewardMultiplier: 5.0 }
+        ];
+        
+        // Система оружия
+        const weapons = [
+            {
+                id: 1,
+                name: "Деревянный меч",
+                description: "Простой меч из дерева. Увеличивает урон по боссам в 1.5 раза",
+                baseCost: 500,
+                cost: 500,
+                owned: 0,
+                maxLevel: 1,
+                damageMultiplier: 1.5,
+                unlockLevel: 1
+            },
+            {
+                id: 2,
+                name: "Стальной меч",
+                description: "Прочный стальной меч. Увеличивает урон по боссам в 2 раза",
+                baseCost: 2000,
+                cost: 2000,
+                owned: 0,
+                maxLevel: 1,
+                damageMultiplier: 2.0,
+                unlockLevel: 5
+            },
+            {
+                id: 3,
+                name: "Огненный меч",
+                description: "Меч, пылающий огнем. Увеличивает урон по боссам в 3 раза",
+                baseCost: 5000,
+                cost: 5000,
+                owned: 0,
+                maxLevel: 1,
+                damageMultiplier: 3.0,
+                unlockLevel: 10
+            },
+            {
+                id: 4,
+                name: "Ледяной клинок",
+                description: "Клинок из вечного льда. Увеличивает урон по боссам в 5 раза",
+                baseCost: 15000,
+                cost: 15000,
+                owned: 0,
+                maxLevel: 1,
+                damageMultiplier: 5.0,
+                unlockLevel: 15
+            },
+            {
+                id: 5,
+                name: "Легендарный клинок",
+                description: "Древний клинок легендарного воина. Увеличивает урон по боссам в 10 раз",
+                baseCost: 50000,
+                cost: 50000,
+                owned: 0,
+                maxLevel: 1,
+                damageMultiplier: 10.0,
+                unlockLevel: 20
+            }
+        ];
+        
+        // Улучшения
+        const upgrades = [
+            {
+                id: 1,
+                name: "Усиленный клик",
+                description: "Увеличивает силу каждого клика на 1",
+                baseCost: 10,
+                cost: 10,
+                owned: 0,
+                maxLevel: 50,
+                effect: () => { clickPower += 1; },
+                unlockLevel: 1
+            },
+            {
+                id: 2,
+                name: "Автокликер",
+                description: "Автоматически кликает каждую секунду",
+                baseCost: 50,
+                cost: 50,
+                owned: 0,
+                maxLevel: 25,
+                effect: () => { autoClickers += 1; },
+                unlockLevel: 1
+            },
+            {
+                id: 3,
+                name: "Множитель х2",
+                description: "Удваивает силу всех кликов",
+                baseCost: 200,
+                cost: 200,
+                owned: 0,
+                maxLevel: 10,
+                effect: () => { clickPower *= 2; },
+                unlockLevel: 3
+            },
+            {
+                id: 4,
+                name: "Критический удар",
+                description: "Шанс 15% нанести 5x урон",
+                baseCost: 500,
+                cost: 500,
+                owned: 0,
+                maxLevel: 10,
+                effect: () => { /* Эффект применяется при клике */ },
+                unlockLevel: 5
+            },
+            {
+                id: 5,
+                name: "Усиление комбо",
+                description: "Увеличивает множитель комбо на 0.2 за каждый клик",
+                baseCost: 1000,
+                cost: 1000,
+                owned: 0,
+                maxLevel: 10,
+                effect: () => { /* Эффект применяется при клике */ },
+                unlockLevel: 7
+            },
+            {
+                id: 6,
+                name: "Мастер кликера",
+                description: "Увеличивает весь урон на 50%",
+                baseCost: 5000,
+                cost: 5000,
+                owned: 0,
+                maxLevel: 5,
+                effect: () => { clickPower = Math.floor(clickPower * 1.5); },
+                unlockLevel: 10
+            }
+        ];
+        
+        // Достижения (16 достижений)
+        const achievements = [
+            {
+                id: 1,
+                name: "Первый шаг",
+                description: "Сделать 10 кликов",
+                icon: "🥇",
+                condition: () => totalClicks >= 10,
+                unlocked: false
+            },
+            {
+                id: 2,
+                name: "Новичок",
+                description: "Заработать 100 очков",
+                icon: "💰",
+                condition: () => totalEarned >= 100,
+                unlocked: false
+            },
+            {
+                id: 3,
+                name: "Кликер-мастер",
+                description: "Сделать 1000 кликов",
+                icon: "👑",
+                condition: () => totalClicks >= 1000,
+                unlocked: false
+            },
+            {
+                id: 4,
+                name: "Богач",
+                description: "Заработать 10,000 очков",
+                icon: "💎",
+                condition: () => totalEarned >= 10000,
+                unlocked: false
+            },
+            {
+                id: 5,
+                name: "Убийца боссов",
+                description: "Победить первого босса",
+                icon: "🐉",
+                condition: () => bossesDefeated >= 1,
+                unlocked: false
+            },
+            {
+                id: 6,
+                name: "Коллекционер",
+                description: "Купить 10 улучшений",
+                icon: "🛍️",
+                condition: () => totalUpgrades >= 10,
+                unlocked: false
+            },
+            {
+                id: 7,
+                name: "Легенда",
+                description: "Достичь 20 уровня",
+                icon: "🌟",
+                condition: () => level >= 20,
+                unlocked: false
+            },
+            {
+                id: 8,
+                name: "Неудержимый",
+                description: "Сделать комбо из 50 кликов",
+                icon: "⚡",
+                condition: () => combo >= 50,
+                unlocked: false
+            },
+            {
+                id: 9,
+                name: "Оружейник",
+                description: "Купить первое оружие",
+                icon: "⚔️",
+                condition: () => totalWeapons >= 1,
+                unlocked: false
+            },
+            {
+                id: 10,
+                name: "Истребитель",
+                description: "Победить 10 боссов",
+                icon: "🏹",
+                condition: () => bossesDefeated >= 10,
+                unlocked: false
+            },
+            {
+                id: 11,
+                name: "Миллионер",
+                description: "Заработать 1,000,000 очков",
+                icon: "💵",
+                condition: () => totalEarned >= 1000000,
+                unlocked: false
+            },
+            {
+                id: 12,
+                name: "Ветеран",
+                description: "Достичь 50 уровня",
+                icon: "🎖️",
+                condition: () => level >= 50,
+                unlocked: false
+            },
+            {
+                id: 13,
+                name: "Король кликов",
+                description: "Сделать 10,000 кликов",
+                icon: "🤴",
+                condition: () => totalClicks >= 10000,
+                unlocked: false
+            },
+            {
+                id: 14,
+                name: "Арсенал",
+                description: "Купить все виды оружия",
+                icon: "🛡️",
+                condition: () => weapons.filter(w => w.owned > 0).length >= weapons.length,
+                unlocked: false
+            },
+            {
+                id: 15,
+                name: "Титаноборец",
+                description: "Победить Титана",
+                icon: "👹",
+                condition: () => bossesDefeated >= 5,
+                unlocked: false
+            },
+            {
+                id: 16,
+                name: "Мастер всех боссов",
+                description: "Победить каждого босса хотя бы один раз",
+                icon: "🏆",
+                condition: () => bossesDefeated >= 9,
+                unlocked: false
+            }
+        ];
+        
+        // === ЭЛЕМЕНТЫ DOM ===
+        const instructionScreen = document.getElementById('instruction-screen');
+        const skipInstructionBtn = document.getElementById('skip-instruction');
+        const startGameBtn = document.getElementById('start-game-btn');
+        const openInstructionBtn = document.getElementById('open-instruction-btn');
+        const gameContainer = document.getElementById('game-container');
+        const scoreElement = document.getElementById('score');
+        const clickPowerElement = document.getElementById('click-power');
+        const clickButton = document.getElementById('click-button');
+        const upgradesContainer = document.getElementById('upgrades-container');
+        const weaponsContainer = document.getElementById('weapons-container');
+        const totalClicksElement = document.getElementById('total-clicks');
+        const autoClickersElement = document.getElementById('auto-clickers');
+        const totalEarnedElement = document.getElementById('total-earned');
+        const resetButton = document.getElementById('reset-btn');
+        const levelElement = document.getElementById('level');
+        const xpFillElement = document.getElementById('xp-fill');
+        const comboDisplay = document.getElementById('combo-display');
+        const comboMeter = document.getElementById('combo-meter');
+        const comboFill = document.getElementById('combo-fill');
+        const totalWeaponsElement = document.getElementById('total-weapons');
+        const bossDamageMultiplierElement = document.getElementById('boss-damage-multiplier');
+        const bossSection = document.getElementById('boss-section');
+        const bossNameElement = document.getElementById('boss-name');
+        const bossTimerElement = document.getElementById('boss-timer');
+        const bossHealthBar = document.getElementById('boss-health-bar');
+        const bossHealthText = document.getElementById('boss-health-text');
+        const bossRewardElement = document.getElementById('boss-reward');
+        const bossesDefeatedElement = document.getElementById('bosses-defeated');
+        const achievementsContainer = document.getElementById('achievements-container');
+        const totalUpgradesElement = document.getElementById('total-upgrades');
+        const playTimeElement = document.getElementById('play-time');
+        const levelUpElement = document.getElementById('level-up');
+        
+        // === ФУНКЦИИ ИНСТРУКЦИИ ===
+        function showInstruction() {
+            instructionScreen.style.display = 'flex';
+            gameContainer.classList.remove('show');
+        }
+        
+        function hideInstruction() {
+            instructionScreen.style.display = 'none';
+            gameContainer.classList.add('show');
+        }
+        
+        // === ФУНКЦИИ ИГРЫ ===
+        function initGame() {
+            console.log("Игра инициализируется...");
+            
+            // Загрузка сохраненной игры
+            loadGame();
+            
+            // Обновление интерфейса
+            updateUI();
+            
+            // Создание карточек улучшений
+            renderUpgrades();
+            
+            // Создание карточек оружия
+            renderWeapons();
+            
+            // Создание карточек достижений
+            renderAchievements();
+            
+            // Запуск автокликеров
+            startAutoClickers();
+            
+            // Запуск таймера игры
+            startPlayTime();
+            
+            // Запуск таймера босса
+            startBossTimer();
+            
+            // Настройка обработчиков событий
+            setupEventListeners();
+            
+            console.log("Игра готова!");
+        }
+        
+        function setupEventListeners() {
+            clickButton.addEventListener('click', handleClick);
+            
+            clickButton.addEventListener('touchstart', function(e) {
+                e.preventDefault();
+                handleClick();
+                this.classList.add('active');
+            });
+            
+            clickButton.addEventListener('touchend', function() {
+                this.classList.remove('active');
+            });
+            
+            resetButton.addEventListener('click', resetGame);
+            
+            document.addEventListener('keydown', function(e) {
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    handleClick();
+                    clickButton.classList.add('active');
+                    setTimeout(() => {
+                        clickButton.classList.remove('active');
+                    }, 100);
+                }
+            });
+            
+            bossSection.classList.add('boss-clickable');
+            bossSection.addEventListener('click', attackBoss);
+            
+            skipInstructionBtn.addEventListener('click', hideInstruction);
+            startGameBtn.addEventListener('click', hideInstruction);
+            openInstructionBtn.addEventListener('click', showInstruction);
+        }
+        
+        function handleClick() {
+            let damage = clickPower;
+            let isCritical = false;
+            
+            const criticalUpgrade = upgrades.find(u => u.id === 4);
+            if (criticalUpgrade && criticalUpgrade.owned > 0) {
+                const criticalChance = 0.15 * criticalUpgrade.owned;
+                if (Math.random() < criticalChance) {
+                    damage *= 5;
+                    isCritical = true;
+                }
+            }
+            
+            damage *= comboMultiplier;
+            
+            combo++;
+            
+            if (comboTimeout) {
+                clearTimeout(comboTimeout);
+            }
+            
+            updateComboDisplay();
+            
+            comboTimeout = setTimeout(() => {
+                combo = 0;
+                comboMultiplier = 1;
+                updateComboDisplay();
+            }, comboMaxTime);
+            
+            const comboUpgrade = upgrades.find(u => u.id === 5);
+            if (comboUpgrade && comboUpgrade.owned > 0) {
+                comboMultiplier += 0.2 * comboUpgrade.owned;
+            }
+            
+            score += damage;
+            totalClicks++;
+            totalEarned += damage;
+            
+            addXP(Math.floor(damage / 2));
+            
+            clickButton.classList.add('active');
+            setTimeout(() => {
+                clickButton.classList.remove('active');
+            }, 100);
+            
+            createClickAnimation(damage, isCritical);
+            
+            checkAchievements();
+            
+            updateUI();
+            saveGame();
+        }
+        
+        function attackBoss() {
+            if (!bossActive) {
+                showNotification("Босс еще не появился!", 'boss');
+                return;
+            }
+            
+            let damage = clickPower;
+            
+            damage *= bossDamageMultiplier;
+            
+            bossHealth -= damage;
+            
+            const healthPercent = Math.max(0, (bossHealth / bossMaxHealth) * 100);
+            bossHealthBar.style.width = healthPercent + '%';
+            bossHealthText.textContent = `Здоровье: ${Math.max(0, Math.floor(bossHealth))}/${bossMaxHealth}`;
+            
+            createClickAnimation(damage, false, true);
+            
+            if (bossHealth <= 0) {
+                defeatBoss();
+            }
+            
+            saveGame();
+        }
+        
+        function defeatBoss() {
+            score += bossReward;
+            totalEarned += bossReward;
+            bossesDefeated++;
+            
+            addXP(bossReward / 5);
+            
+            showNotification(`Босс "${bosses[currentBossIndex].name}" побежден! +${formatNumber(bossReward)} очков`, 'boss');
+            
+            bossActive = false;
+            bossSection.classList.remove('active');
+            
+            bossTimer = 60;
+            updateBossTimer();
+            
+            checkAchievements();
+            
+            updateUI();
+        }
+        
+        function addXP(amount) {
+            xp += amount;
+            
+            while (xp >= xpToNextLevel) {
+                xp -= xpToNextLevel;
+                level++;
+                xpToNextLevel = Math.floor(xpToNextLevel * 1.5);
+                
+                showLevelUp();
+                
+                const levelReward = level * 100;
+                score += levelReward;
+                totalEarned += levelReward;
+                
+                showNotification(`Достигнут уровень ${level}! +${formatNumber(levelReward)} очков`, 'achievement');
+            }
+            
+            const xpPercent = (xp / xpToNextLevel) * 100;
+            xpFillElement.style.width = xpPercent + '%';
+        }
+        
+        function showLevelUp() {
+            levelUpElement.classList.add('active');
+            setTimeout(() => {
+                levelUpElement.classList.remove('active');
+            }, 1000);
+        }
+        
+        function updateComboDisplay() {
+            if (combo > 1) {
+                comboDisplay.textContent = `x${combo} Combo!`;
+                comboDisplay.style.opacity = '1';
+                comboMeter.style.display = 'block';
+                
+                const comboPercent = (combo / 50) * 100;
+                comboFill.style.width = Math.min(100, comboPercent) + '%';
+            } else {
+                comboDisplay.style.opacity = '0';
+                comboMeter.style.display = 'none';
+            }
+        }
+        
+        function startBossTimer() {
+            if (bossTimerInterval) {
+                clearInterval(bossTimerInterval);
+            }
+            
+            bossTimerInterval = setInterval(() => {
+                if (!bossActive) {
+                    bossTimer--;
+                    
+                    if (bossTimer < 0) {
+                        bossTimer = 0;
+                    }
+                    
+                    updateBossTimer();
+                    
+                    if (bossTimer <= 0) {
+                        spawnBoss();
+                    }
+                }
+            }, 1000);
+        }
+        
+        function updateBossTimer() {
+            bossTimerElement.textContent = `Появится через: ${bossTimer} сек`;
+        }
+        
+        function spawnBoss() {
+            currentBossIndex = Math.floor(Math.random() * bosses.length);
+            const boss = bosses[currentBossIndex];
+            
+            bossMaxHealth = Math.floor(boss.baseHealth * boss.healthMultiplier * (level * 0.5));
+            bossHealth = bossMaxHealth;
+            bossReward = Math.floor(bossMaxHealth * 0.7 * boss.rewardMultiplier);
+            
+            if (bossActive) return;
+            
+            bossActive = true;
+            
+            bossNameElement.textContent = boss.name;
+            bossHealthBar.style.width = '100%';
+            bossHealthText.textContent = `Здоровье: ${bossHealth}/${bossMaxHealth}`;
+            bossRewardElement.textContent = `Награда: ${formatNumber(bossReward)} очков`;
+            bossSection.classList.add('active');
+            
+            showNotification(`Появился босс: ${boss.name}! Атакуй его!`, 'boss');
+        }
+        
+        function createClickAnimation(value, isCritical = false, isBossAttack = false) {
+            const animation = document.createElement('div');
+            animation.className = 'click-animation';
+            animation.textContent = `+${formatNumber(value)}`;
+            
+            if (isCritical) {
+                animation.style.color = '#ffd700';
+                animation.style.fontSize = '1.8rem';
+                animation.textContent = `✧${formatNumber(value)}✧`;
+            }
+            
+            if (isBossAttack) {
+                animation.style.color = '#ff6b6b';
+            }
+            
+            const x = Math.random() * 150 - 75;
+            const y = Math.random() * 100 - 120;
+            animation.style.left = `calc(50% + ${x}px)`;
+            animation.style.top = `calc(50% + ${y}px)`;
+            
+            clickButton.appendChild(animation);
+            
+            setTimeout(() => {
+                if (animation.parentNode) {
+                    animation.remove();
+                }
+            }, 1000);
+        }
+        
+        function renderUpgrades() {
+            upgradesContainer.innerHTML = '';
+            
+            upgrades.forEach(upgrade => {
+                const isUnlocked = level >= upgrade.unlockLevel;
+                const isMaxLevel = upgrade.owned >= upgrade.maxLevel;
+                
+                const upgradeElement = document.createElement('div');
+                upgradeElement.className = `upgrade ${isUnlocked ? 'unlocked' : 'locked'}`;
+                upgradeElement.innerHTML = `
+                    <div class="upgrade-title">
+                        <span>${upgrade.name}</span>
+                        <span>Ур. ${upgrade.owned}/${upgrade.maxLevel}</span>
+                    </div>
+                    <p class="upgrade-description">${upgrade.description}</p>
+                    <div class="upgrade-cost">
+                        <div class="cost">${formatNumber(upgrade.cost)} очков</div>
+                        <button class="buy-btn" data-id="${upgrade.id}" 
+                            ${isUnlocked && !isMaxLevel && score >= upgrade.cost ? '' : 'disabled'}>
+                            ${isMaxLevel ? 'МАКС' : (isUnlocked ? 'Купить' : `Доступно с ${upgrade.unlockLevel} ур.`)}
+                        </button>
+                    </div>
+                `;
+                
+                upgradesContainer.appendChild(upgradeElement);
+            });
+            
+            document.querySelectorAll('.buy-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    buyUpgrade(id);
+                });
+            });
+        }
+        
+        function renderWeapons() {
+            weaponsContainer.innerHTML = '';
+            
+            weapons.forEach(weapon => {
+                const isUnlocked = level >= weapon.unlockLevel;
+                const isMaxLevel = weapon.owned >= weapon.maxLevel;
+                const isOwned = weapon.owned > 0;
+                
+                const weaponElement = document.createElement('div');
+                weaponElement.className = `weapon ${isUnlocked ? 'unlocked' : 'locked'}`;
+                weaponElement.innerHTML = `
+                    <div class="weapon-title">
+                        <span>${weapon.name}</span>
+                        ${isOwned ? '<span class="weapon-owned">✓ Куплено</span>' : ''}
+                    </div>
+                    <p class="weapon-description">${weapon.description}</p>
+                    <div class="weapon-cost">
+                        <div class="cost">${formatNumber(weapon.cost)} очков</div>
+                        <button class="buy-btn" data-weapon-id="${weapon.id}" 
+                            ${isUnlocked && !isMaxLevel && score >= weapon.cost ? '' : 'disabled'}>
+                            ${isMaxLevel ? 'КУПЛЕНО' : (isUnlocked ? 'Купить' : `Доступно с ${weapon.unlockLevel} ур.`)}
+                        </button>
+                    </div>
+                `;
+                
+                weaponsContainer.appendChild(weaponElement);
+            });
+            
+            document.querySelectorAll('.buy-btn[data-weapon-id]').forEach(button => {
+                button.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-weapon-id'));
+                    buyWeapon(id);
+                });
+            });
+        }
+        
+        function renderAchievements() {
+            achievementsContainer.innerHTML = '';
+            
+            achievements.forEach(achievement => {
+                const isUnlocked = achievement.unlocked;
+                
+                const achievementElement = document.createElement('div');
+                achievementElement.className = `achievement ${isUnlocked ? 'unlocked' : 'locked'}`;
+                achievementElement.innerHTML = `
+                    <div class="achievement-title">
+                        <span>${achievement.name}</span>
+                        <span class="achievement-icon">${isUnlocked ? achievement.icon : '🔒'}</span>
+                    </div>
+                    <p class="achievement-description">${achievement.description}</p>
+                    ${isUnlocked ? '<div style="color: #ffd700; font-size: 0.9rem;">✓ Получено</div>' : ''}
+                `;
+                
+                achievementsContainer.appendChild(achievementElement);
+            });
+        }
+        
+        function checkAchievements() {
+            let newAchievements = 0;
+            
+            achievements.forEach(achievement => {
+                if (!achievement.unlocked && achievement.condition()) {
+                    achievement.unlocked = true;
+                    newAchievements++;
+                    
+                    showNotification(`Достижение получено: ${achievement.name} ${achievement.icon}`, 'achievement');
+                }
+            });
+            
+            if (newAchievements > 0) {
+                renderAchievements();
+            }
+        }
+        
+        function buyUpgrade(id) {
+            const upgrade = upgrades.find(u => u.id === id);
+            
+            if (!upgrade || upgrade.owned >= upgrade.maxLevel || score < upgrade.cost || level < upgrade.unlockLevel) return;
+            
+            score -= upgrade.cost;
+            totalEarned += upgrade.cost;
+            upgrade.effect();
+            upgrade.owned += 1;
+            totalUpgrades++;
+            
+            upgrade.cost = Math.floor(upgrade.baseCost * Math.pow(1.5, upgrade.owned));
+            
+            showNotification(`Улучшение "${upgrade.name}" куплено!`);
+            
+            updateUI();
+            renderUpgrades();
+            saveGame();
+        }
+        
+        function buyWeapon(id) {
+            const weapon = weapons.find(w => w.id === id);
+            
+            if (!weapon || weapon.owned >= weapon.maxLevel || score < weapon.cost || level < weapon.unlockLevel) return;
+            
+            score -= weapon.cost;
+            totalEarned += weapon.cost;
+            weapon.owned += 1;
+            totalWeapons++;
+            
+            updateBossDamageMultiplier();
+            
+            showNotification(`Оружие "${weapon.name}" куплено! Урон по боссам увеличен!`, 'weapon');
+            
+            updateUI();
+            renderWeapons();
+            saveGame();
+        }
+        
+        function updateBossDamageMultiplier() {
+            let multiplier = 1;
+            weapons.forEach(weapon => {
+                if (weapon.owned > 0) {
+                    multiplier *= weapon.damageMultiplier;
+                }
+            });
+            
+            bossDamageMultiplier = multiplier;
+            bossDamageMultiplierElement.textContent = `x${bossDamageMultiplier.toFixed(1)}`;
+        }
+        
+        function startAutoClickers() {
+            setInterval(() => {
+                if (autoClickers > 0) {
+                    const autoClickValue = autoClickers * clickPower;
+                    score += autoClickValue;
+                    totalEarned += autoClickValue;
+                    addXP(Math.floor(autoClickValue / 5));
+                    updateUI();
+                    saveGame();
+                }
+            }, 1000);
+        }
+        
+        function startPlayTime() {
+            playTimeInterval = setInterval(() => {
+                playTime++;
+                updatePlayTimeDisplay();
+            }, 1000);
+        }
+        
+        function updatePlayTimeDisplay() {
+            const hours = Math.floor(playTime / 3600);
+            const minutes = Math.floor((playTime % 3600) / 60);
+            const seconds = playTime % 60;
+            
+            if (hours > 0) {
+                playTimeElement.textContent = `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            } else {
+                playTimeElement.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            }
+        }
+        
+        function showNotification(message, type = 'normal') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 3000);
+        }
+        
+        function updateUI() {
+            scoreElement.textContent = formatNumber(score);
+            clickPowerElement.textContent = formatNumber(clickPower);
+            levelElement.textContent = level;
+            totalClicksElement.textContent = formatNumber(totalClicks);
+            autoClickersElement.textContent = formatNumber(autoClickers);
+            totalEarnedElement.textContent = formatNumber(totalEarned);
+            bossesDefeatedElement.textContent = bossesDefeated;
+            totalUpgradesElement.textContent = totalUpgrades;
+            totalWeaponsElement.textContent = totalWeapons;
+            
+            document.querySelectorAll('.buy-btn').forEach(button => {
+                const id = parseInt(button.getAttribute('data-id'));
+                const upgrade = upgrades.find(u => u.id === id);
+                if (upgrade) {
+                    const isMaxLevel = upgrade.owned >= upgrade.maxLevel;
+                    const isUnlocked = level >= upgrade.unlockLevel;
+                    button.disabled = isMaxLevel || !isUnlocked || score < upgrade.cost;
+                }
+            });
+        }
+        
+        function formatNumber(num) {
+            if (num >= 1e12) return (num / 1e12).toFixed(2) + 'T';
+            if (num >= 1e9) return (num / 1e9).toFixed(2) + 'B';
+            if (num >= 1e6) return (num / 1e6).toFixed(2) + 'M';
+            if (num >= 1e3) return (num / 1e3).toFixed(2) + 'K';
+            return Math.floor(num).toString();
+        }
+        
+        // === СИСТЕМА СОХРАНЕНИЙ ===
+        function saveGame() {
+            try {
+                // Создаем упрощенную версию данных для сохранения
+                const gameData = {
+                    version: '2.0',
+                    score,
+                    clickPower,
+                    totalClicks,
+                    autoClickers,
+                    totalEarned,
+                    level,
+                    xp,
+                    xpToNextLevel,
+                    bossesDefeated,
+                    totalUpgrades,
+                    totalWeapons,
+                    playTime,
+                    bossActive,
+                    bossHealth,
+                    bossMaxHealth,
+                    bossReward,
+                    bossTimer,
+                    currentBossIndex,
+                    bossDamageMultiplier,
+                    
+                    // Сохраняем только необходимые данные об улучшениях
+                    upgradesData: upgrades.map(upgrade => ({
+                        id: upgrade.id,
+                        cost: upgrade.cost,
+                        owned: upgrade.owned
+                    })),
+                    
+                    // Сохраняем только необходимые данные об оружии
+                    weaponsData: weapons.map(weapon => ({
+                        id: weapon.id,
+                        cost: weapon.cost,
+                        owned: weapon.owned
+                    })),
+                    
+                    // Сохраняем только необходимые данные о достижениях
+                    achievementsData: achievements.map(achievement => ({
+                        id: achievement.id,
+                        unlocked: achievement.unlocked
+                    }))
+                };
+                
+                localStorage.setItem('epicClickerGame', JSON.stringify(gameData));
+            } catch (e) {
+                console.error("Ошибка при сохранении игры:", e);
+            }
+        }
+        
+        function loadGame() {
+            const savedGame = localStorage.getItem('epicClickerGame');
+            
+            if (savedGame) {
+                try {
+                    const gameData = JSON.parse(savedGame);
+                    
+                    // Проверяем версию сохранения
+                    if (!gameData.version || gameData.version !== '2.0') {
+                        console.log("Сохранение старой версии, начинаем новую игру");
+                        showInstruction();
+                        return;
+                    }
+                    
+                    // Загружаем основные данные
+                    score = gameData.score || 0;
+                    clickPower = gameData.clickPower || 1;
+                    totalClicks = gameData.totalClicks || 0;
+                    autoClickers = gameData.autoClickers || 0;
+                    totalEarned = gameData.totalEarned || 0;
+                    level = gameData.level || 1;
+                    xp = gameData.xp || 0;
+                    xpToNextLevel = gameData.xpToNextLevel || 100;
+                    bossesDefeated = gameData.bossesDefeated || 0;
+                    totalUpgrades = gameData.totalUpgrades || 0;
+                    totalWeapons = gameData.totalWeapons || 0;
+                    playTime = gameData.playTime || 0;
+                    bossDamageMultiplier = gameData.bossDamageMultiplier || 1;
+                    
+                    // Загружаем данные босса
+                    bossActive = gameData.bossActive || false;
+                    bossHealth = gameData.bossHealth || 0;
+                    bossMaxHealth = gameData.bossMaxHealth || 0;
+                    bossReward = gameData.bossReward || 0;
+                    bossTimer = gameData.bossTimer || 60;
+                    currentBossIndex = gameData.currentBossIndex || -1;
+                    
+                    if (bossActive && currentBossIndex >= 0 && currentBossIndex < bosses.length) {
+                        bossSection.classList.add('active');
+                        bossNameElement.textContent = bosses[currentBossIndex].name;
+                        const healthPercent = Math.max(0, (bossHealth / bossMaxHealth) * 100);
+                        bossHealthBar.style.width = healthPercent + '%';
+                        bossHealthText.textContent = `Здоровье: ${Math.max(0, Math.floor(bossHealth))}/${bossMaxHealth}`;
+                        bossRewardElement.textContent = `Награда: ${formatNumber(bossReward)} очков`;
+                    }
+                    
+                    // Загружаем улучшения
+                    if (gameData.upgradesData && Array.isArray(gameData.upgradesData)) {
+                        gameData.upgradesData.forEach(savedUpgrade => {
+                            const upgrade = upgrades.find(u => u.id === savedUpgrade.id);
+                            if (upgrade) {
+                                upgrade.cost = savedUpgrade.cost || upgrade.baseCost;
+                                upgrade.owned = savedUpgrade.owned || 0;
+                            }
+                        });
+                    }
+                    
+                    // Загружаем оружие
+                    if (gameData.weaponsData && Array.isArray(gameData.weaponsData)) {
+                        gameData.weaponsData.forEach(savedWeapon => {
+                            const weapon = weapons.find(w => w.id === savedWeapon.id);
+                            if (weapon) {
+                                weapon.cost = savedWeapon.cost || weapon.baseCost;
+                                weapon.owned = savedWeapon.owned || 0;
+                            }
+                        });
+                        
+                        updateBossDamageMultiplier();
+                    }
+                    
+                    // Загружаем достижения
+                    if (gameData.achievementsData && Array.isArray(gameData.achievementsData)) {
+                        gameData.achievementsData.forEach(savedAchievement => {
+                            const achievement = achievements.find(a => a.id === savedAchievement.id);
+                            if (achievement) {
+                                achievement.unlocked = savedAchievement.unlocked || false;
+                            }
+                        });
+                    }
+                    
+                    console.log("Игра успешно загружена");
+                    
+                    // Скрываем инструкцию, если игра загружена успешно
+                    hideInstruction();
+                    
+                } catch (e) {
+                    console.error("Ошибка при загрузке игры:", e);
+                    // Если произошла ошибка, начинаем новую игру
+                    resetGameData();
+                    showInstruction();
+                }
+            } else {
+                console.log("Сохраненной игры не найдено, начинаем новую");
+                showInstruction();
+            }
+        }
+        
+        function resetGameData() {
+            score = 0;
+            clickPower = 1;
+            totalClicks = 0;
+            autoClickers = 0;
+            totalEarned = 0;
+            level = 1;
+            xp = 0;
+            xpToNextLevel = 100;
+            combo = 0;
+            comboMultiplier = 1;
+            bossesDefeated = 0;
+            totalUpgrades = 0;
+            totalWeapons = 0;
+            playTime = 0;
+            bossDamageMultiplier = 1;
+            
+            bossActive = false;
+            bossHealth = 0;
+            bossMaxHealth = 0;
+            bossReward = 0;
+            bossTimer = 60;
+            currentBossIndex = -1;
+            
+            upgrades.forEach(upgrade => {
+                upgrade.cost = upgrade.baseCost;
+                upgrade.owned = 0;
+            });
+            
+            weapons.forEach(weapon => {
+                weapon.cost = weapon.baseCost;
+                weapon.owned = 0;
+            });
+            
+            achievements.forEach(achievement => {
+                achievement.unlocked = false;
+            });
+            
+            bossSection.classList.remove('active');
+        }
+        
+        function resetGame() {
+            if (confirm("Вы уверены, что хотите сбросить игру? Весь прогресс будет потерян!")) {
+                localStorage.removeItem('epicClickerGame');
+                resetGameData();
+                
+                updateUI();
+                renderUpgrades();
+                renderWeapons();
+                renderAchievements();
+                updateBossDamageMultiplier();
+                
+                showNotification("Игра сброшена!");
+                console.log("Игра сброшена");
+            }
+        }
+        
+        // Инициализация при загрузке страницы
+        window.addEventListener('load', function() {
+            // Сначала показываем инструкцию, игра начнется после ее закрытия
+            initGame();
+        });
+    </script>
+</body>
+</html>
